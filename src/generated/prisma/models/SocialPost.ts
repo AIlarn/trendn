@@ -688,6 +688,7 @@ export type SocialPostCreateOrConnectWithoutProductInput = {
 
 export type SocialPostCreateManyProductInputEnvelope = {
   data: Prisma.SocialPostCreateManyProductInput | Prisma.SocialPostCreateManyProductInput[]
+  skipDuplicates?: boolean
 }
 
 export type SocialPostUpsertWithWhereUniqueWithoutProductInput = {
@@ -1588,6 +1589,7 @@ export type SocialPostCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * The data used to create many SocialPosts.
    */
   data: Prisma.SocialPostCreateManyInput | Prisma.SocialPostCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1606,6 +1608,7 @@ export type SocialPostCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many SocialPosts.
    */
   data: Prisma.SocialPostCreateManyInput | Prisma.SocialPostCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

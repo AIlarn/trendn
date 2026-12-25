@@ -1,14 +1,14 @@
 // Prisma client bootstrap - blueprint ch. 5.2.
-// SANDBOX ADAPTATION: the blueprint uses @prisma/adapter-pg against PostgreSQL
-// with two least-privilege roles. This sandbox runs SQLite via the
-// better-sqlite3 driver adapter; both URLs point at the same file and the
-// separation is enforced at the application layer (DTO selects, requireAdmin()).
+// Neon Lakebase Postgres through the node-postgres driver adapter
+// (@prisma/adapter-pg + pg), which is Neon's recommended driver for Vercel
+// (Node.js runtime). The POOLED connection string (-pooler host) is used for
+// application traffic; clients are memoized by their callers (dbPublic /
+// dbAdmin), so one pg Pool per client is reused across requests.
 // No 'server-only' import here: the worker must be able to use this module too.
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 export function makeClient(connectionString: string): PrismaClient {
-  const url = connectionString.replace(/^file:/, "");
-  const adapter = new PrismaBetterSqlite3({ url });
+  const adapter = new PrismaPg({ connectionString, max: 5 });
   return new PrismaClient({ adapter });
 }

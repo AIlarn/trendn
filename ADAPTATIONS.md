@@ -4,9 +4,15 @@ This build implements the trendn.in Engineering Blueprint v1.0 inside a
 single-process sandbox preview. The deviations below are deliberate and
 documented so the production build can close each one.
 
+> **Update (2026-12-25):** deviation #1 is closed. The app now runs on
+> **Neon Lakebase Postgres** (`@prisma/adapter-pg` + node-postgres, pooled
+> connection for traffic, direct connection for `pnpm db:push`), deployed to
+> Vercel. The legacy SQLite `prisma/dev.db` remains only as the source for
+> the one-time `scripts/migrate-sqlite-to-neon.mjs`.
+
 | # | Blueprint (production) | This build (sandbox) | Why / how to close |
 |---|---|---|---|
-| 1 | PostgreSQL with least-privilege roles `web_ro` / `admin_rw` (ch. 5.3, `sql/roles.sql`) | SQLite via `@prisma/adapter-better-sqlite3`; single connection | No PostgreSQL service in the sandbox. Role separation is enforced at the application layer (DTO selects in `src/lib/data/*`, `requireAdmin()` before every admin query). Close by restoring `@prisma/adapter-pg` + `prisma db push` against Postgres and running `sql/roles.sql`. |
+| 1 | PostgreSQL with least-privilege roles `web_ro` / `admin_rw` (ch. 5.3, `sql/roles.sql`) | **CLOSED:** Neon Postgres via `@prisma/adapter-pg` (pooled URL) | Role separation is still enforced at the application layer (DTO selects in `src/lib/data/*`, `requireAdmin()` before every admin query). To fully close: run `sql/roles.sql` on Neon and set per-role `DATABASE_URL`s. |
 | 2 | Prisma enums, `Json` columns, scalar lists | `String` columns + JSON serialisation, parsed only inside the DTO layer | SQLite supports none of the three. Schema comments mark each column. |
 | 3 | Upstash Redis distributed rate limiting (ch. 6.5) | In-process sliding-window limiter with the same `allow()` interface | No Redis service. Swap `src/lib/security/ratelimit.ts` for the Upstash implementation; call sites unchanged. In-memory limits reset when the process restarts (dev only). |
 | 4 | Cloudflare Access JWT in front of the admin host (ch. 6.4) | `assertCloudflareAccess()` is implemented with `jose` but no-ops when `CF_ACCESS_*` is unset; admin lives on the same host | No Cloudflare account here. Setting `ADMIN_HOST` + `CF_ACCESS_*` in `.env` re-enables the full behaviour including host-split 404s in `src/proxy.ts`. |

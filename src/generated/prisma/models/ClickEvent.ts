@@ -476,6 +476,7 @@ export type ClickEventCreateOrConnectWithoutProductInput = {
 
 export type ClickEventCreateManyProductInputEnvelope = {
   data: Prisma.ClickEventCreateManyProductInput | Prisma.ClickEventCreateManyProductInput[]
+  skipDuplicates?: boolean
 }
 
 export type ClickEventUpsertWithWhereUniqueWithoutProductInput = {
@@ -1299,6 +1300,7 @@ export type ClickEventCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * The data used to create many ClickEvents.
    */
   data: Prisma.ClickEventCreateManyInput | Prisma.ClickEventCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1317,6 +1319,7 @@ export type ClickEventCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many ClickEvents.
    */
   data: Prisma.ClickEventCreateManyInput | Prisma.ClickEventCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -1,5 +1,26 @@
 // E2E v2: master admin login → CMS product editor load → analytics page →
 // GA4 setting save/verify → /go click-through counting. Runs against $BASE.
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+
+// load .env (DATABASE_URL_ADMIN etc.) without a dotenv dependency
+try {
+  for (const line of readFileSync(path.join(__dirname, "..", ".env"), "utf-8").split("\n")) {
+    const m = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+} catch { /* no .env */ }
+
+const pgUrl = process.env.DATABASE_URL_ADMIN || process.env.DATABASE_URL_OWNER;
+const countClicks = async () => {
+  const { Client } = require("pg");
+  const client = new Client({ connectionString: pgUrl });
+  await client.connect();
+  const c = (await client.query('SELECT COUNT(*)::int AS c FROM "ClickEvent"')).rows[0].c;
+  await client.end();
+  return c;
+};
+
 const { chromium } = require("playwright");
 
 const BASE = process.env.BASE || "http://localhost:3100";
@@ -20,9 +41,15 @@ const ok = (name, cond) => {
   });
 
   // ---------- 1. login as master admin ----------
+  const email = process.env.E2E_ADMIN_EMAIL || "master@trendn.in";
+  const password = process.env.E2E_ADMIN_PASSWORD || "";
+  if (!password) {
+    console.log("FAIL E2E_ADMIN_PASSWORD not set");
+    process.exit(1);
+  }
   await page.goto(`${BASE}/admin/login`, { waitUntil: "networkidle" });
-  await page.fill('input[name="email"]', "master@trendn.in");
-  await page.fill('input[name="password"]', "Master@Trendn#2026");
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', password);
   await page.click('button[type="submit"]');
   await page.waitForURL("**/admin", { timeout: 20000 }).catch(() => {});
   ok("login -> dashboard", page.url().includes("/admin") && !page.url().includes("login"));
@@ -47,17 +74,13 @@ const ok = (name, cond) => {
   ok("analytics page loads", (await page.title()) !== "" && !errors.some((e) => e.startsWith("5")));
 
   // ---------- 4. /go redirect + click counting ----------
-  const clicksBefore = await require("better-sqlite3")(
-    "/home/z/my-project/trendn/prisma/dev.db", { readonly: true },
-  ).prepare("SELECT COUNT(*) c FROM ClickEvent").get().c;
+  const clicksBefore = await countClicks();
   const slug = "glass-hand-and-dish-soap-pump-dispensers-with-tray-e5094";
   const resp = await page.goto(`${BASE}/go/${slug}`, { waitUntil: "commit" });
   const chain = resp.request().redirectedFrom() ? true : false;
   ok("go redirected (external or redirect chain)", chain || resp.url() !== `${BASE}/go/${slug}`);
   await page.waitForTimeout(1500); // after() click logging
-  const clicksAfter = await require("better-sqlite3")(
-    "/home/z/my-project/trendn/prisma/dev.db", { readonly: true },
-  ).prepare("SELECT COUNT(*) c FROM ClickEvent").get().c;
+  const clicksAfter = await countClicks();
   ok(`click counted (${clicksBefore} -> ${clicksAfter})`, clicksAfter > clicksBefore);
 
   // ---------- 5. summary ----------

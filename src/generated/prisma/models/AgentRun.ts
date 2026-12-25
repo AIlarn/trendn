@@ -1044,6 +1044,7 @@ export type AgentRunCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data used to create many AgentRuns.
    */
   data: Prisma.AgentRunCreateManyInput | Prisma.AgentRunCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1062,6 +1063,7 @@ export type AgentRunCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many AgentRuns.
    */
   data: Prisma.AgentRunCreateManyInput | Prisma.AgentRunCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**

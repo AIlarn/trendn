@@ -1046,6 +1046,7 @@ export type OutboundLinkCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * The data used to create many OutboundLinks.
    */
   data: Prisma.OutboundLinkCreateManyInput | Prisma.OutboundLinkCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1064,6 +1065,7 @@ export type OutboundLinkCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * The data used to create many OutboundLinks.
    */
   data: Prisma.OutboundLinkCreateManyInput | Prisma.OutboundLinkCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

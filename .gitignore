@@ -52,3 +52,4 @@ next-env.d.ts
 .turbo
 .idea
 .vscode
+.neon

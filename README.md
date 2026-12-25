@@ -8,23 +8,32 @@ Prisma 7 + driver adapter · Zod 4 · Tailwind CSS 4.
 
 ## Run it
 
+The database is **Neon Postgres** (Lakebase). App traffic uses the pooled
+connection string; schema pushes use the direct one (no `-pooler`).
+
 ```bash
 pnpm install
-pnpm db:push      # create the SQLite schema
-pnpm seed         # synthetic demo data (admin, 44 products, clicks, settings)
-pnpm images       # generate branded demo product images (public/media)
+NEON_DATABASE_URL='<pooled postgres url>' ./scripts/ensure-env.sh  # writes .env
+pnpm db:push      # create the schema on Neon (DATABASE_URL_OWNER = direct url)
+node scripts/migrate-sqlite-to-neon.mjs   # one-time: legacy SQLite data -> Neon
 pnpm dev          # http://localhost:3000
 ```
 
-Admin console: `/admin` (demo owner `admin@trendn.in` / `Trendn#Demo-2026`,
-no TOTP enrolled - enrol it on the Security screen).
+`.env` needs: `DATABASE_URL_ADMIN` / `DATABASE_URL_PUBLIC` (pooled),
+`DATABASE_URL_OWNER` (direct, migrations only), `ALLOWED_OUTBOUND_HOSTS`,
+`ENCRYPTION_KEY` (32-byte base64), `IP_HASH_SECRET` (32+ chars) —
+`scripts/ensure-env.sh` generates the secrets.
+
+Admin console: `/admin`. Production owner is `master@trendn.in`; the seed
+also creates a demo owner (`admin@trendn.in`, see `scripts/seed.ts`) —
+disable it before going live.
 
 Tests: `pnpm test` (gates + crypto). Worker (production): `pnpm worker`.
 
 ## What is implemented (blueprint chapter map)
 
 - ch. 4 validated environment, security headers, strict TS
-- ch. 5 data model (SQLite adaptation, see ADAPTATIONS.md)
+- ch. 5 data model (Neon Postgres, see ADAPTATIONS.md)
 - ch. 6 crypto helpers, Argon2id, TOTP, hashed sessions, `requireAdmin()`
   DAL, in-process rate limiting, nonce CSP in `src/proxy.ts`, contact form
   (honeypot + rate limit + optional Turnstile)

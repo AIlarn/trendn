@@ -164,10 +164,10 @@ export async function getClickAnalytics() {
       take: 50,
     }),
     dbAdmin.$queryRaw<{ day: string; n: number }[]>`
-      SELECT date(ts) AS day, COUNT(*) AS n
-      FROM ClickEvent
-      WHERE isBot = 0 AND ts >= ${since14.toISOString()}
-      GROUP BY date(ts)
+      SELECT to_char(ts, 'YYYY-MM-DD') AS day, COUNT(*)::int AS n
+      FROM "ClickEvent"
+      WHERE "isBot" = false AND ts >= ${since14}
+      GROUP BY day
       ORDER BY day ASC`,
     dbAdmin.clickEvent.groupBy({
       by: ["device"],

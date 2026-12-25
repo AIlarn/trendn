@@ -526,6 +526,7 @@ export type TrendSnapshotCreateOrConnectWithoutProductInput = {
 
 export type TrendSnapshotCreateManyProductInputEnvelope = {
   data: Prisma.TrendSnapshotCreateManyProductInput | Prisma.TrendSnapshotCreateManyProductInput[]
+  skipDuplicates?: boolean
 }
 
 export type TrendSnapshotUpsertWithWhereUniqueWithoutProductInput = {
@@ -1338,6 +1339,7 @@ export type TrendSnapshotCreateManyArgs<ExtArgs extends runtime.Types.Extensions
    * The data used to create many TrendSnapshots.
    */
   data: Prisma.TrendSnapshotCreateManyInput | Prisma.TrendSnapshotCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1356,6 +1358,7 @@ export type TrendSnapshotCreateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    * The data used to create many TrendSnapshots.
    */
   data: Prisma.TrendSnapshotCreateManyInput | Prisma.TrendSnapshotCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

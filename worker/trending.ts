@@ -23,12 +23,11 @@ export async function rebuildTrending(db: PrismaClient, w: Weights = DEFAULT_WEI
   const since = (ms: number) => new Date(now.getTime() - ms);
 
   const uniq = async (from: Date): Promise<Map<string, number>> => {
-    // SANDBOX NOTE: SQLite stores booleans as 0/1; the production PostgreSQL
-    // query uses "isBot" = false (blueprint ch. 8.2). The schema keeps
-    // Prisma's default table names (no @@map) in this build.
+    // Postgres: booleans are real booleans; identifiers keep Prisma's
+    // CamelCase table/column names, so they must be double-quoted.
     const rows = await db.$queryRaw<Row[]>`
       SELECT "productId", COUNT(DISTINCT "ipHash") AS uniq
-      FROM "ClickEvent" WHERE ts >= ${from} AND "isBot" = 0 GROUP BY "productId"`;
+      FROM "ClickEvent" WHERE ts >= ${from} AND "isBot" = false GROUP BY "productId"`;
     return new Map(rows.map((r) => [r.productId, Number(r.uniq)]));
   };
 

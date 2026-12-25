@@ -428,6 +428,7 @@ export type AdminSessionCreateOrConnectWithoutUserInput = {
 
 export type AdminSessionCreateManyUserInputEnvelope = {
   data: Prisma.AdminSessionCreateManyUserInput | Prisma.AdminSessionCreateManyUserInput[]
+  skipDuplicates?: boolean
 }
 
 export type AdminSessionUpsertWithWhereUniqueWithoutUserInput = {
@@ -1229,6 +1230,7 @@ export type AdminSessionCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * The data used to create many AdminSessions.
    */
   data: Prisma.AdminSessionCreateManyInput | Prisma.AdminSessionCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1247,6 +1249,7 @@ export type AdminSessionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * The data used to create many AdminSessions.
    */
   data: Prisma.AdminSessionCreateManyInput | Prisma.AdminSessionCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

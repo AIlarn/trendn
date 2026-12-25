@@ -1,9 +1,16 @@
 // trendn.in data model - blueprint ch. 5.1
-// SANDBOX ADAPTATIONS (SQLite has no enums, no Json columns, no scalar lists):
-//   - enums (ProductStatus, StockStatus, ...) -> String, enforced by Zod in src/lib/model-kinds.ts
+// Runs on Neon Lakebase Postgres (provider below). Adaptations kept by design:
+//   - enums (ProductStatus, StockStatus, ...) -> String columns, enforced by
+//     Zod in src/lib/model-kinds.ts (no native DB enums -> painless branch
+//     resets and no migration churn when adding a status)
 //   - Json / String[] fields -> String columns holding serialised JSON,
 //     parsed only inside the DTO layer (src/lib/data/*)
-//   - money is stored as integer paise (priceMinor), never floating point (unchanged)
+//   - money is stored as integer paise (priceMinor), never floating point
+//
+// Connection policy (Neon): application traffic uses the POOLED url
+// (DATABASE_URL_ADMIN / DATABASE_URL_PUBLIC, -pooler host); schema pushes
+// run through the DIRECT url (DATABASE_URL_OWNER, no -pooler) as required
+// by Neon's migration guidance. Both are set in .env / hosting env vars.
 
 generator client {
   provider = "prisma-client"
@@ -11,7 +18,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model Category {

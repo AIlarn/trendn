@@ -1,0 +1,12 @@
+# Files never uploaded by `vercel deploy` (CLI uploads do not follow
+# .gitignore). Mirrors .gitignore for runtime data, secrets and dev artifacts.
+.git
+.vercel
+node_modules
+.next
+out
+shots
+*.log
+*.db
+.env
+.env.*
