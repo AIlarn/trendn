@@ -1,0 +1,216 @@
+// trendn.in data model - blueprint ch. 5.1
+// SANDBOX ADAPTATIONS (SQLite has no enums, no Json columns, no scalar lists):
+//   - enums (ProductStatus, StockStatus, ...) -> String, enforced by Zod in src/lib/model-kinds.ts
+//   - Json / String[] fields -> String columns holding serialised JSON,
+//     parsed only inside the DTO layer (src/lib/data/*)
+//   - money is stored as integer paise (priceMinor), never floating point (unchanged)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Category {
+  id             Int       @id @default(autoincrement())
+  slug           String    @unique
+  name           String
+  introMd        String
+  seoTitle       String
+  seoDescription String
+  sortOrder      Int       @default(0)
+  products       Product[]
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  supplier       String          @default("deodap")
+  supplierSku    String
+  sourceText     String? // raw supplier text for similarity checks (never shown publicly)
+  title          String
+  hook           String
+  descriptionMd  String
+  benefits       String // JSON array of short strings
+  prosCons       String? // JSON { pros, cons, whoFor, whoShouldSkip }
+  specs          String? // JSON object of key -> value
+  faq            String? // JSON array of { q, a }
+  categoryId     Int
+  category       Category        @relation(fields: [categoryId], references: [id])
+  priceMinor     Int?
+  mrpMinor       Int?
+  currency       String          @default("INR")
+  priceFetchedAt DateTime?
+  stock          String          @default("UNKNOWN") // IN_STOCK | OUT_OF_STOCK | UNKNOWN
+  status         String          @default("DRAFT") // DRAFT | REVIEW | PUBLISHED | ARCHIVED
+  imageRights    String? // OWN | LICENSED | SUPPLIER_PERMITTED
+  isDemo         Boolean         @default(false)
+  trendScore     Float           @default(0)
+  trendReason    String? // JSON { mode, window, visitors7d, visitors24h, fresh }
+  editorialBoost Int             @default(0)
+  seoTitle       String?
+  seoDescription String?
+  publishedAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  images         ProductImage[]
+  clicks         ClickEvent[]
+  snapshots      TrendSnapshot[]
+  posts          SocialPost[]
+  outbound       OutboundLink?
+  draftsUsedAI   Boolean         @default(false)
+
+  @@unique([supplier, supplierSku])
+  @@index([status, trendScore])
+  @@index([categoryId, status])
+  @@index([status, publishedAt])
+}
+
+model OutboundLink {
+  productId String  @id
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String // final partner URL incl. tracking params. Read ONLY by the /go route handler.
+  updatedAt DateTime @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  width     Int
+  height    Int
+  sortOrder Int     @default(0)
+
+  @@index([productId, sortOrder])
+}
+
+model ClickEvent {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ts           DateTime @default(now())
+  ipHash       String
+  country      String?
+  device       String?
+  referrerHost String?
+  placement    String?
+  isBot        Boolean  @default(false)
+
+  @@index([productId, ts])
+  @@index([ts])
+}
+
+model TrendSnapshot {
+  id             String  @id @default(cuid())
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  date           DateTime
+  score          Float
+  clicks24h      Int
+  clicks7d       Int
+  supplierSignal Float   @default(0)
+  editorialBoost Int     @default(0)
+
+  @@unique([productId, date])
+}
+
+model SocialPost {
+  id            String    @id @default(cuid())
+  productId     String
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  platform      String    @default("instagram")
+  caption       String
+  hashtags      String // JSON array
+  imageUrl      String
+  altText       String
+  scheduledFor  DateTime
+  status        String    @default("NEEDS_APPROVAL") // QUEUED | NEEDS_APPROVAL | PUBLISHING | POSTED | FAILED | CANCELLED
+  containerId   String? // Instagram media container id (crash recovery)
+  externalId    String? // Instagram media id once published
+  attempts      Int       @default(0)
+  error         String?
+  idempotencyKey String  @unique
+  createdAt     DateTime @default(now())
+  postedAt      DateTime?
+
+  @@index([status, scheduledFor])
+}
+
+model AdminUser {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  passwordHash   String
+  role           String         @default("EDITOR") // OWNER | EDITOR
+  totpSecretEnc  String?
+  totpLastStep   Int?
+  failedAttempts Int            @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  disabled       Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  sessions       AdminSession[]
+}
+
+model AdminSession {
+  id         String     @id @default(cuid())
+  userId     String
+  user       AdminUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String     @unique // SHA-256 of the cookie token; the token itself is never stored
+  ipHash     String
+  createdAt  DateTime   @default(now())
+  lastSeenAt DateTime   @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id       String   @id @default(cuid())
+  ts       DateTime @default(now())
+  actor    String // admin id or 'agent:<name>'
+  action   String
+  entity   String
+  entityId String?
+  diff     String? // JSON before/after diff
+  ipHash   String?
+
+  @@index([ts])
+  @@index([entity, entityId])
+}
+
+model Setting {
+  key       String   @id
+  value     String // JSON
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  message     String
+  ipHash      String
+  createdAt   DateTime @default(now())
+  deleteAfter DateTime
+  handled     Boolean  @default(false)
+
+  @@index([deleteAfter])
+}
+
+model AgentRun {
+  id         String    @id @default(cuid())
+  agent      String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  status     String     @default("RUNNING")
+  stats      String? // JSON
+  error      String?
+
+  @@index([agent, startedAt])
+}

@@ -1,0 +1,63 @@
+{
+  "name": "trendn",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:generate": "prisma generate",
+    "db:push": "DATABASE_URL_OWNER=file:/home/z/my-project/trendn/prisma/dev.db prisma db push --accept-data-loss",
+    "seed": "tsx scripts/seed.ts",
+    "images": "node scripts/generate-images.mjs",
+    "worker": "tsx worker/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@tailwindcss/typography": "^0.5.20",
+    "better-sqlite3": "^13.2.0",
+    "croner": "^11.1.0",
+    "csv-parse": "^7.0.3",
+    "ipaddr.js": "^2.5.0",
+    "jose": "^6.3.1",
+    "next": "16.5.3",
+    "otpauth": "^9.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "z-ai-web-dev-sdk": "^0.0.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prisma": "^7.10.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^3.2.7"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "better-sqlite3",
+      "esbuild",
+      "prisma",
+      "@node-rs/argon2"
+    ]
+  }
+}

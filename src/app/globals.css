@@ -1,0 +1,735 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* ============================================================
+   trendn.in — design tokens, art direction "Violet Atelier"
+   (our own premium violet identity; the e-commerce template was used
+    as a LIGHT reference for rhythm only — palette, gradients and
+    every signature move below are ours)
+   Playfair Display display · Jost body · pill buttons.
+   Borderless editorial cards — depth from soft violet shadows.
+   ============================================================ */
+@theme {
+  /* --- brand ramp: trendn plum-violet (ours; same premium family the
+       reference used, mixed cooler and deeper so it is not a copy) --- */
+  --color-brand-50: #f8f5fb;
+  --color-brand-100: #efe7f8;
+  --color-brand-200: #ddccee;
+  --color-brand-300: #c0a6e2;
+  --color-brand-400: #a27cd2;
+  --color-brand-500: #8552bd;
+  --color-brand-600: #6f2ca3;
+  --color-brand-700: #582a7e;
+  --color-brand-800: #441e5e;
+  --color-brand-900: #321345;
+  --color-brand-950: #260937;
+
+  /* --- tangerine: the ONE warm accent (contact pill, underlines) --- */
+  --color-tang-50: #fdf2e9;
+  --color-tang-100: #fae0cb;
+  --color-tang-500: #f0922d;
+  --color-tang-600: #db7d1a;
+  --color-tang-700: #b86212;
+
+  /* --- neutrals: ink on warm off-white, never grey-blue --- */
+  --color-ink: #1e1e1e;
+  --color-ink-70: #8a8a8a;
+  --color-cream: #faf7f4;
+  --color-cream-2: #efe9e2;
+  --color-dark: #1e0a2e;
+  --color-dark-2: #2b0a3d;
+
+  /* --- type scale: 12 / 14 / 16 / 20 / 28 / 40 / 56 / 76 --- */
+  --text-micro: 0.75rem;                         /* 12 meta */
+  --text-meta: 0.875rem;                          /* 14 */
+  --text-body: 1rem;                              /* 16 body */
+  --text-lede: 1.25rem;                           /* 20 */
+  --text-h3: 1.75rem;                             /* 28 */
+  --text-h2: 2.5rem;                              /* 40 */
+  --text-h1: 3.5rem;                              /* 56 */
+  --text-hero: clamp(2.6rem, 1rem + 5.6vw, 5rem); /* Playfair 42 → 80 */
+
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-jost), "Jost", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* --- radii: editorial 14 / 16 / 20 + pill buttons --- */
+  --radius-tile: 0.875rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+
+  /* --- depth: soft violet-tinted, never grey --- */
+  --shadow-hair: 0 1px 2px rgb(75 35 109 / 0.05), 0 2px 8px -2px rgb(75 35 109 / 0.08);
+  --shadow-lift: 0 2px 6px rgb(75 35 109 / 0.04), 0 12px 28px -12px rgb(43 10 61 / 0.16);
+  --shadow-float: 0 4px 12px rgb(75 35 109 / 0.05), 0 24px 48px -20px rgb(43 10 61 / 0.22);
+  --shadow-hero: 0 10px 24px -10px rgb(43 10 61 / 0.30), 0 40px 80px -24px rgb(43 10 61 / 0.38);
+  --shadow-cta: 0 3px 10px -2px rgb(43 10 61 / 0.40), 0 14px 30px -10px rgb(43 10 61 / 0.45);
+
+  /* --- section rhythm: airy editorial --- */
+  --spacing-section: clamp(5rem, 8vw + 2.2rem, 9rem); /* 80 → 144 */
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-cream);
+    /* Anchor links glide (keyboard users keep instant jumps because
+       focus re-targets the scroll). Wheel/touch scrolling is untouched —
+       that was never CSS, it was paint cost; see the perf notes below. */
+    scroll-behavior: smooth;
+    &:focus-within {
+      scroll-behavior: auto;
+    }
+  }
+  /* anchored sections clear the sticky header when gliding */
+  section[id], h2[id], div[id] {
+    scroll-margin-top: 5.5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    /* violet breath over warm off-white canvas — painted once, no images */
+    background:
+      radial-gradient(52rem 34rem at 108% -6%, rgb(177 131 217 / 0.10), transparent 62%),
+      radial-gradient(44rem 30rem at -12% 16%, rgb(123 47 168 / 0.05), transparent 60%),
+      linear-gradient(180deg, #fbf9f6 0%, #faf7f4 48%, #f5efe8 100%);
+    /* NOTE: no `text-rendering: optimizeLegibility` — it forces expensive
+       glyph shaping on every repaint of the big Playfair headlines. */
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700; /* Playfair carries the fashion-editorial voice */
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-brand-300);
+    color: var(--color-dark);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ============================================================
+   signature moves — Violet Atelier
+   ============================================================ */
+
+/* hero depth: violet atelier panel — lavender bloom top-right,
+   deep aubergine base (our own blend, slightly cooler than the light
+   template reference) */
+.hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.05) 45%, rgb(255 255 255 / 0.09) 48.5%, transparent 54%),
+    radial-gradient(90% 70% at 88% 6%, rgb(192 166 226 / 0.30), transparent 56%),
+    radial-gradient(70% 55% at 5% 98%, rgb(38 9 55 / 0.55), transparent 60%),
+    linear-gradient(163deg, #6f2ca3 0%, #4d2377 50%, #2f1049 100%);
+}
+
+/* oversized editorial rank numerals (01–10) */
+.numeral-ghost {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(30 30 30 / 0.12);
+  user-select: none;
+}
+.numeral-ghost-dark {
+  -webkit-text-stroke: 1.5px rgb(250 247 244 / 0.28);
+}
+
+/* masthead rule: thick + thin double line */
+.gazette-rule {
+  border-top: 3px solid var(--color-dark);
+  position: relative;
+}
+.gazette-rule::after {
+  content: "";
+  display: block;
+  border-top: 1px solid var(--color-brand-200);
+  margin-top: 3px;
+}
+.gazette-rule-light {
+  border-top-color: var(--color-brand-300);
+}
+.gazette-rule-light::after {
+  border-top-color: rgb(250 247 244 / 0.28);
+}
+
+/* tangerine underline accent for one key word in the hero */
+.accent-word {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.accent-word::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.02em;
+  height: 0.12em;
+  border-radius: 999px;
+  background: var(--color-tang-500);
+  opacity: 0.95;
+  z-index: -1;
+}
+
+/* the primary action: our deep-plum pill on brand-950 */
+.btn-primary,
+.btn-emerald {
+  background: var(--color-brand-950);
+  color: #fff;
+  box-shadow: 0 3px 10px -2px rgb(43 10 61 / 0.35), 0 14px 30px -10px rgb(43 10 61 / 0.40);
+  transition: transform 0.3s ease-out, box-shadow 0.3s ease-out, filter 0.3s ease-out;
+}
+.btn-primary:hover,
+.btn-emerald:hover {
+  filter: brightness(1.18);
+}
+.btn-primary:active,
+.btn-emerald:active {
+  filter: brightness(0.95);
+}
+
+/* small caps eyebrow / kicker (a classic editorial device, ours) */
+.kicker {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: var(--text-micro);
+}
+
+/* custom select styling (CSP-safe data-URI chevron) */
+.select-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23582a7e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.75rem;
+}
+
+/* slow rotating circular badge (our honesty-promise seal) */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.spin-slow {
+  animation: spin-slow 22s linear infinite;
+  will-change: transform;
+}
+
+/* floating decor objects (Decor component): slow GPU drift.
+   transform-only so nothing repaints while scrolling */
+@keyframes clay-drift {
+  from { transform: translate3d(0, 0, 0) rotate(var(--drift-rot, -3deg)); }
+  to   { transform: translate3d(0, -18px, 0) rotate(calc(var(--drift-rot, -3deg) + 4deg)); }
+}
+.clay-drift {
+  animation: clay-drift var(--drift-t, 9s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@layer components {
+  /* subtle grain on violet/dark surfaces (CSP-safe data URI) */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 42s linear infinite;
+  }
+  .marquee-paused .marquee-track { animation-play-state: paused; }
+  .marquee-edges {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  }
+
+  /* violet ticker band */
+  .ticker-band {
+    background: linear-gradient(90deg, #441e5e, #5a2f87 55%, #441e5e);
+    color: #fff;
+  }
+  .ticker-band .marquee-track {
+    animation-duration: 34s;
+  }
+  .ticker-item::after {
+    content: "•";
+    margin: 0 1.25rem;
+    font-size: 0.9em;
+  }
+
+  /* staggered scroll reveal — the hidden state (.reveal-anim) is applied
+     BY JS, never by default CSS: if scripts fail on a slow mobile network,
+     SSR content stays fully visible instead of blank grids. */
+  .reveal-anim {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.45s ease-out, transform 0.45s ease-out;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal-anim.in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* card hover: lift 6px + image scale 1.05 — our editorial card language */
+  .card-hover {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-hover:hover, .card-hover:focus-within {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-float);
+  }
+  .tile-zoom img {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-hover:hover .tile-zoom img,
+  .card-hover:focus-within .tile-zoom img {
+    transform: scale(1.05);
+  }
+
+  /* horizontal snap rail (Top 10) */
+  .rail {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 1rem;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.5rem;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+  .rail::-webkit-scrollbar { height: 8px; }
+  .rail::-webkit-scrollbar-thumb { background: var(--color-brand-200); border-radius: 999px; }
+  .rail::-webkit-scrollbar-track { background: var(--color-brand-50); border-radius: 999px; }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skeleton {
+    background: linear-gradient(100deg, var(--color-brand-50) 40%, var(--color-brand-100) 50%, var(--color-brand-50) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+    border-radius: var(--radius-tile);
+  }
+
+  /* product photo tile: warm studio frame blends with the page */
+  .tile-zoom {
+    overflow: hidden;
+    border-radius: var(--radius-tile);
+    background: linear-gradient(180deg, #f4eef3, #e9e0ea);
+  }
+
+  /* warm category tile — our golden-ivory backdrop (not the reference's
+     pink-sand; ours leans golden to sit with the violet ramp) */
+  .tile-warm {
+    background: linear-gradient(180deg, #f4eee4 0%, #eae1d0 100%);
+  }
+
+  /* long below-fold sections: skip layout+paint until scrolled near.
+     The single biggest scroll-jank killer on this site. */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
+}
+
+/* trust marquee: slow, pausable, duplicated track */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* editorial devices for the product page body */
+.editorial > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.9em;
+  line-height: 0.86;
+  padding-right: 0.14em;
+  padding-top: 0.05em;
+  color: var(--color-brand-700);
+}
+.editorial h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.editorial h2::before {
+  content: "";
+  width: 2rem;
+  height: 3px;
+  background: var(--color-tang-500);
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; transform: none; width: auto; flex-wrap: wrap; }
+  .reveal-anim { opacity: 1; transform: none; transition: none; }
+  .skeleton { animation: none; }
+  .clay-drift { animation: none !important; }
+  .spin-slow { animation: none !important; }
+}
+/* scripting:none is now redundant (the hidden state is JS-applied), kept as a
+   belt-and-braces guard for older engines that still ship stale CSS. */
+@media (scripting: none) {
+  .reveal-anim { opacity: 1; transform: none; }
+}
+
+/* hide scrollbars on mobile rails but keep scrollability */
+@media (max-width: 767px) {
+  .rail { scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+}
+
+/* ============================================================
+   FESTIVAL LAYERS — seasonal auto-themes
+   <html data-festival="…"> (stamped server-side from the IST calendar)
+   switches ONE reserved accent, re-lights the violet hero gradient and
+   turns on a single restrained motif. The violet base never changes.
+   ============================================================ */
+
+/* shared festival scaffolding (bar + chip) */
+.fest-bar {
+  background: var(--fest-bar-bg, var(--color-dark));
+}
+.fest-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--fest-accent, var(--color-tang-500));
+}
+.text-fest-accent {
+  color: var(--fest-accent, var(--color-tang-100));
+}
+
+/* ---------- Christmas: berry accent on deep violet, soft snowfall ---------- */
+[data-festival="christmas"] {
+  --color-tang-50: #fdefec;
+  --color-tang-100: #f8dcd4;
+  --color-tang-500: #e25544;
+  --color-tang-600: #c43e30;
+  --color-tang-700: #9e3226;
+  --shadow-cta: 0 3px 10px -2px rgb(196 62 48 / 0.45), 0 14px 30px -10px rgb(226 85 68 / 0.50);
+  --fest-accent: #ffd9cf;
+  --fest-bar-bg: #2b0a3d;
+}
+[data-festival="christmas"] .hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.08) 48.5%, transparent 54%),
+    radial-gradient(120% 90% at 85% 10%, rgb(226 85 68 / 0.32), transparent 55%),
+    radial-gradient(70% 55% at 72% 88%, rgb(212 160 23 / 0.12), transparent 60%),
+    linear-gradient(168deg, #6f2ca3 0%, #42205f 55%, #2b0a3d 100%);
+}
+[data-festival="christmas"] .hero-glow::before {
+  content: "";
+  position: absolute;
+  /* GPU-composited snowfall (transform, never background-position) */
+  inset: -840px 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(3px 3px at 14% 12%, rgb(255 255 255 / 0.9), transparent 100%),
+    radial-gradient(2px 2px at 38% 34%, rgb(255 244 214 / 0.9), transparent 100%),
+    radial-gradient(3px 3px at 62% 20%, rgb(255 255 255 / 0.75), transparent 100%),
+    radial-gradient(2px 2px at 84% 42%, rgb(255 244 214 / 0.8), transparent 100%),
+    radial-gradient(2px 2px at 28% 58%, rgb(255 255 255 / 0.65), transparent 100%),
+    radial-gradient(3px 3px at 55% 70%, rgb(255 255 255 / 0.5), transparent 100%);
+  background-size: 420px 420px;
+  will-change: transform;
+  animation: fest-fall 38s linear infinite;
+}
+@keyframes fest-fall {
+  from { transform: translateY(-420px); }
+  to   { transform: translateY(420px); }
+}
+
+/* ---------- New Year: gold accent on midnight violet, sparkles ---------- */
+[data-festival="newyear"] {
+  --color-tang-50: #fbf4de;
+  --color-tang-100: #f5e7bc;
+  --color-tang-500: #d4a017;
+  --color-tang-600: #b8860b;
+  --color-tang-700: #8a6508;
+  --shadow-cta: 0 3px 10px -2px rgb(184 134 11 / 0.45), 0 14px 30px -10px rgb(212 160 23 / 0.50);
+  --fest-accent: #ffe9a8;
+  --fest-bar-bg: #221035;
+}
+[data-festival="newyear"] .hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.08) 48.5%, transparent 54%),
+    radial-gradient(120% 90% at 85% 8%, rgb(212 160 23 / 0.36), transparent 52%),
+    radial-gradient(90% 70% at 8% 92%, rgb(27 10 42 / 0.50), transparent 60%),
+    linear-gradient(168deg, #4a2470 0%, #33174e 55%, #221035 100%);
+}
+[data-festival="newyear"] .hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(2.5px 2.5px at 18% 22%, rgb(245 231 188 / 0.95), transparent 100%),
+    radial-gradient(2px 2px at 44% 12%, rgb(255 255 255 / 0.8), transparent 100%),
+    radial-gradient(2.5px 2.5px at 67% 30%, rgb(245 231 188 / 0.9), transparent 100%),
+    radial-gradient(2px 2px at 86% 16%, rgb(255 255 255 / 0.7), transparent 100%),
+    radial-gradient(2px 2px at 33% 48%, rgb(245 231 188 / 0.7), transparent 100%),
+    radial-gradient(2.5px 2.5px at 78% 56%, rgb(245 231 188 / 0.8), transparent 100%);
+  background-size: 520px 520px;
+  animation: fest-twinkle 3.8s ease-in-out infinite alternate;
+}
+@keyframes fest-twinkle {
+  from { opacity: 0.25; }
+  to   { opacity: 0.6; }
+}
+
+/* ---------- Lohri: ember accent on bonfire violet, rising embers ---------- */
+[data-festival="lohri"] {
+  --color-tang-50: #fceee1;
+  --color-tang-100: #f6dcbe;
+  --color-tang-500: #ed6a2c;
+  --color-tang-600: #c7521b;
+  --color-tang-700: #9b3f12;
+  --shadow-cta: 0 3px 10px -2px rgb(199 82 27 / 0.45), 0 14px 30px -10px rgb(237 106 44 / 0.50);
+  --fest-accent: #ffd9b8;
+  --fest-bar-bg: #38110a;
+}
+[data-festival="lohri"] .hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.07) 48.5%, transparent 54%),
+    radial-gradient(90% 70% at 62% 78%, rgb(237 106 44 / 0.40), transparent 58%),
+    radial-gradient(110% 80% at 12% 8%, rgb(123 47 168 / 0.35), transparent 55%),
+    linear-gradient(168deg, #6e2a3e 0%, #47204f 55%, #2a1235 100%);
+}
+[data-festival="lohri"] .hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: -760px 0;
+  pointer-events: none;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(3px 3px at 20% 70%, rgb(249 146 69 / 0.95), transparent 100%),
+    radial-gradient(2px 2px at 45% 55%, rgb(255 199 138 / 0.9), transparent 100%),
+    radial-gradient(3px 3px at 68% 72%, rgb(249 115 46 / 0.85), transparent 100%),
+    radial-gradient(2px 2px at 86% 60%, rgb(255 178 110 / 0.8), transparent 100%),
+    radial-gradient(2px 2px at 33% 85%, rgb(255 199 138 / 0.7), transparent 100%);
+  background-size: 380px 380px;
+  will-change: transform;
+  animation: fest-rise 16s linear infinite;
+}
+@keyframes fest-rise {
+  from { transform: translateY(380px); }
+  to   { transform: translateY(-380px); }
+}
+
+/* ---------- Sankranti: til-gold accent on kite-sky dusk violet ---------- */
+[data-festival="sankranti"] {
+  --color-tang-50: #fdf2e3;
+  --color-tang-100: #f8e3c6;
+  --color-tang-500: #e88504;
+  --color-tang-600: #c06703;
+  --color-tang-700: #935002;
+  --shadow-cta: 0 3px 10px -2px rgb(192 103 3 / 0.45), 0 14px 30px -10px rgb(232 133 4 / 0.50);
+  --fest-accent: #ffe2ad;
+  --fest-bar-bg: #2b0a3d;
+}
+[data-festival="sankranti"] .hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.05) 45%, rgb(255 255 255 / 0.09) 48.5%, transparent 54%),
+    radial-gradient(80% 60% at 14% 10%, rgb(245 200 90 / 0.32), transparent 55%),
+    radial-gradient(100% 80% at 88% 85%, rgb(43 10 61 / 0.45), transparent 60%),
+    linear-gradient(168deg, #4a2470 0%, #3a1c58 55%, #2b0a3d 100%);
+}
+[data-festival="sankranti"] .hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: -100px;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(3px 3px at 22% 18%, rgb(245 200 90 / 0.95), transparent 100%),
+    radial-gradient(3px 3px at 51% 10%, rgb(244 129 116 / 0.9), transparent 100%),
+    radial-gradient(3px 3px at 76% 24%, rgb(255 255 255 / 0.85), transparent 100%),
+    radial-gradient(3px 3px at 36% 40%, rgb(245 200 90 / 0.8), transparent 100%),
+    radial-gradient(3px 3px at 64% 52%, rgb(255 255 255 / 0.7), transparent 100%);
+  background-size: 460px 460px;
+  will-change: transform;
+  animation: fest-sway 7.5s ease-in-out infinite alternate;
+}
+@keyframes fest-sway {
+  from { transform: translate(-30px, 0); }
+  to   { transform: translate(30px, 18px); }
+}
+
+/* ---------- Republic Day / Independence Day: saffron accent, tricolour hairline ---------- */
+[data-festival="republicday"],
+[data-festival="independenceday"] {
+  --color-tang-50: #fdf0e1;
+  --color-tang-100: #f9dfbb;
+  --color-tang-500: #ee7c0e;
+  --color-tang-600: #c96405;
+  --color-tang-700: #9b4d04;
+  --shadow-cta: 0 3px 10px -2px rgb(201 100 5 / 0.45), 0 14px 30px -10px rgb(238 124 14 / 0.50);
+  --fest-accent: #ffd9a1;
+  --fest-bar-bg: #2b0a3d;
+}
+[data-festival="republicday"] .hero-glow,
+[data-festival="independenceday"] .hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.05) 45%, rgb(255 255 255 / 0.09) 48.5%, transparent 54%),
+    radial-gradient(120% 90% at 85% 10%, rgb(238 124 14 / 0.30), transparent 55%),
+    radial-gradient(90% 70% at 10% 90%, rgb(43 10 61 / 0.50), transparent 60%),
+    linear-gradient(168deg, #6f2ca3 0%, #582a7e 55%, #321345 100%);
+}
+[data-festival="republicday"] .fest-bar::after,
+[data-festival="independenceday"] .fest-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(to right, #f4a300 0 33.4%, #ffffff 33.4% 66.7%, #128807 66.7% 100%);
+}
+
+/* ---------- Valentine's week: rose accent on plum violet ---------- */
+[data-festival="valentine"] {
+  --color-tang-50: #fceaf2;
+  --color-tang-100: #f8d1e2;
+  --color-tang-500: #e85697;
+  --color-tang-600: #c93878;
+  --color-tang-700: #9e2a5e;
+  --shadow-cta: 0 3px 10px -2px rgb(201 56 120 / 0.45), 0 14px 30px -10px rgb(232 86 151 / 0.50);
+  --fest-accent: #ffd6e7;
+  --fest-bar-bg: #3d0e2e;
+}
+[data-festival="valentine"] .hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.08) 48.5%, transparent 54%),
+    radial-gradient(120% 90% at 82% 12%, rgb(232 86 151 / 0.36), transparent 55%),
+    radial-gradient(90% 70% at 10% 90%, rgb(30 8 24 / 0.50), transparent 60%),
+    linear-gradient(168deg, #8e3a6e 0%, #5c2350 55%, #35143c 100%);
+}
+[data-festival="valentine"] .hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image:
+    radial-gradient(2.5px 2.5px at 24% 20%, rgb(255 214 231 / 0.9), transparent 100%),
+    radial-gradient(2px 2px at 55% 12%, rgb(255 255 255 / 0.7), transparent 100%),
+    radial-gradient(2.5px 2.5px at 78% 32%, rgb(255 214 231 / 0.8), transparent 100%),
+    radial-gradient(2px 2px at 40% 46%, rgb(255 255 255 / 0.55), transparent 100%);
+  background-size: 500px 500px;
+  animation: fest-twinkle 4.6s ease-in-out infinite alternate;
+}
+
+/* ---------- Holi: colour-wash hero on dark violet ---------- */
+[data-festival="holi"] {
+  --color-tang-50: #fbe9fa;
+  --color-tang-100: #f5cdf2;
+  --color-tang-500: #db50d4;
+  --color-tang-600: #bc33b5;
+  --color-tang-700: #91288a;
+  --shadow-cta: 0 3px 10px -2px rgb(188 51 181 / 0.45), 0 14px 30px -10px rgb(219 80 212 / 0.50);
+  --fest-accent: #fbd9f8;
+  --fest-bar-bg: #27123f;
+}
+[data-festival="holi"] .hero-glow {
+  background:
+    radial-gradient(55% 45% at 22% 30%, rgb(236 72 153 / 0.32), transparent 60%),
+    radial-gradient(50% 40% at 78% 22%, rgb(245 158 11 / 0.22), transparent 60%),
+    radial-gradient(60% 50% at 55% 80%, rgb(217 242 107 / 0.16), transparent 60%),
+    linear-gradient(168deg, #5c2a6e 0%, #3f1c56 55%, #27123f 100%);
+}
+[data-festival="holi"] .hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: -100px;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(2.5px 2.5px at 18% 24%, rgb(244 163 224 / 0.9), transparent 100%),
+    radial-gradient(2.5px 2.5px at 46% 14%, rgb(250 209 111 / 0.85), transparent 100%),
+    radial-gradient(2.5px 2.5px at 72% 34%, rgb(129 230 217 / 0.8), transparent 100%),
+    radial-gradient(2px 2px at 34% 52%, rgb(255 255 255 / 0.6), transparent 100%);
+  background-size: 480px 480px;
+  will-change: transform;
+  animation: fest-sway 9s ease-in-out infinite alternate;
+}
+
+/* ---------- Diwali: marigold accent on deep maroon-violet, diyas ---------- */
+[data-festival="diwali"] {
+  --color-tang-50: #fdf2d9;
+  --color-tang-100: #fae5b0;
+  --color-tang-500: #efa400;
+  --color-tang-600: #cc8900;
+  --color-tang-700: #9e6a00;
+  --shadow-cta: 0 3px 10px -2px rgb(204 137 0 / 0.45), 0 14px 30px -10px rgb(239 164 0 / 0.52);
+  --fest-accent: #ffe7ad;
+  --fest-bar-bg: #2e0d1d;
+}
+[data-festival="diwali"] .hero-glow {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.08) 48.5%, transparent 54%),
+    radial-gradient(90% 70% at 74% 20%, rgb(239 164 0 / 0.34), transparent 55%),
+    radial-gradient(70% 55% at 18% 82%, rgb(123 47 72 / 0.32), transparent 60%),
+    linear-gradient(168deg, #6e2a5a 0%, #4a1c40 55%, #2e0d1d 100%);
+}
+[data-festival="diwali"] .hero-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(3px 3px at 20% 16%, rgb(255 214 110 / 0.95), transparent 100%),
+    radial-gradient(2px 2px at 44% 26%, rgb(255 255 255 / 0.75), transparent 100%),
+    radial-gradient(3px 3px at 66% 12%, rgb(255 190 84 / 0.9), transparent 100%),
+    radial-gradient(2px 2px at 86% 30%, rgb(255 214 110 / 0.8), transparent 100%),
+    radial-gradient(2.5px 2.5px at 32% 44%, rgb(255 190 84 / 0.7), transparent 100%);
+  background-size: 440px 440px;
+  animation: fest-twinkle 3.2s ease-in-out infinite alternate;
+}
+
+/* festival motifs never run when motion is reduced (belt and braces) */
+@media (prefers-reduced-motion: reduce) {
+  [data-festival] .hero-glow::before { animation: none !important; }
+}

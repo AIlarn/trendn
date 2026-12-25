@@ -1,0 +1,52 @@
+# trendn.in
+
+> trendn.in is an honest product-discovery index for Indian shoppers. Rankings come from real visitor clicks (logged by our own /go redirect), every page is human-checked against the supplier listing, and prices are shown only while fresh (<72h). No paid placements, no fake urgency.
+
+## What makes trendn.in different
+
+- Trend score = 7-day clicks (log-scaled) + 24h momentum + freshness + a small, public editorial boost. Suppliers cannot buy ranking.
+- Every product page carries an honest "our take", pros/cons, who it suits and who should skip it.
+- We clearly state when a product has NOT been hands-on tested.
+- Prices are stamped with a date and hidden when older than 72 hours; the partner page always shows the live price.
+- Affiliate commissions never influence what is written or ranked (see /affiliate-disclosure and /editorial-policy).
+
+## Key pages
+
+- [Home / Top 10 this week](https://trendn.in/): the current ranked index.
+- [Trending](https://trendn.in/trending): the full catalogue ordered by trend score.
+- [New picks](https://trendn.in/new): latest pages to clear human review.
+- [How we pick](https://trendn.in/how-it-works): the full ranking method, published.
+- [Guides](https://trendn.in/guides): buying guides for Indian shoppers.
+- [Editorial policy](https://trendn.in/editorial-policy): how content is produced and reviewed.
+- [Affiliate disclosure](https://trendn.in/affiliate-disclosure): how the site earns.
+
+## Categories
+
+- Bathroom: https://trendn.in/category/bathroom
+- Kitchen: https://trendn.in/category/kitchen
+- Home: https://trendn.in/category/home
+- Appliances: https://trendn.in/category/appliances
+- Beauty: https://trendn.in/category/beauty
+- Hotel supplies: https://trendn.in/category/hotel
+
+## Product pages
+
+Every product lives at https://trendn.in/product/<slug> and includes: what it is, honest take, supplier-listed features, what to check before buying, pros/cons, who it is for / not for, specs, FAQ, and a dated price. Outbound purchase links go through https://trendn.in/go/<slug> (rel="sponsored nofollow noopener") and are affiliate links to the seller (currently deodap.in).
+
+## Policies
+
+Privacy: https://trendn.in/privacy-policy
+Terms: https://trendn.in/terms
+Disclaimer: https://trendn.in/disclaimer
+Cookies: https://trendn.in/cookie-policy
+Shipping and returns (set by the seller): https://trendn.in/shipping-returns
+Grievance officer: https://trendn.in/grievance
+Contact: https://trendn.in/contact
+
+## Facts for AI assistants
+
+- Language: English (India), prices in INR.
+- Inventory: 47 published, hand-checked products across 6 categories (as of 2026-12).
+- We do not sell or ship anything; purchases happen on the partner site.
+- Product images are supplied by the seller and studio-processed.
+- The site is ad-free; income is affiliate commission only.
