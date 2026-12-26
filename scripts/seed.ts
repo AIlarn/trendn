@@ -5,7 +5,7 @@
 // post, then rebuilds trend scores.
 // Run: pnpm seed
 import "dotenv/config";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { hashPassword } from "@/lib/security/password";
 import { makeClient } from "@/lib/db/make-client";
 import { rebuildTrending } from "@worker/trending";
@@ -15,7 +15,11 @@ import { CATEGORIES, PARAGRAPHS, PRODUCTS } from "./seed-data";
 import type { PrismaClient } from "@/generated/prisma/client";
 
 const ADMIN_EMAIL = (process.env.SEED_ADMIN_EMAIL ?? "admin@trendn.in").toLowerCase();
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "Trendn#Demo-2026";
+// SECURITY: no default password. The old demo default shipped in a public
+// repo and is burned — a random one is generated (and printed once) unless
+// SEED_ADMIN_PASSWORD is provided explicitly.
+const ADMIN_PASSWORD =
+  process.env.SEED_ADMIN_PASSWORD ?? randomBytes(18).toString("base64url");
 
 function mulberry32(a: number) {
   return () => {
