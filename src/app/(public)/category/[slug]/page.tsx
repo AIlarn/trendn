@@ -9,8 +9,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { TrustStrip } from "@/components/trust-strip";
 import { getByCategory, getCategories, getCategoryTiles } from "@/lib/data/products";
 import { jsonLdProps } from "@/lib/seo/jsonld";
-
-const SITE = process.env.SITE_URL ?? "https://trendn.in";
+import { SITE_URL as SITE } from "@/lib/content/site";
 
 type Params = { params: Promise<{ slug: string }> };
 

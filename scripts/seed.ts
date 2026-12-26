@@ -43,7 +43,19 @@ function buildSeoDescription(hook: string, whoFor: string[]): string {
 }
 
 async function main() {
-  const db: PrismaClient = makeClient(process.env.DATABASE_URL_ADMIN ?? "file:./prisma/dev.db");
+  // GUARD: the seed WIPES tables — it is for local dev databases only.
+  // Refuse any remote (e.g. Neon/production) URL unless explicitly overridden.
+  const target = process.env.DATABASE_URL_ADMIN ?? "";
+  const isLocal = target.startsWith("file:") || target.includes("@localhost") || target.includes("@127.0.0.1");
+  if (!isLocal && process.env.ALLOW_REMOTE_SEED !== "1") {
+    console.error(
+      "Refusing to seed: DATABASE_URL_ADMIN points at a remote database and seeding deletes every table.\n" +
+        "Use a local dev DB (file: or localhost), or set ALLOW_REMOTE_SEED=1 if you really mean it.",
+    );
+    process.exit(1);
+  }
+
+  const db: PrismaClient = makeClient(target || "file:./prisma/dev.db");
 
   // wipe (idempotent local seeding)
   await db.socialPost.deleteMany();

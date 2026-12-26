@@ -2,8 +2,7 @@
 // admin host returns 404 on the public host in production, so listing it here
 // is unnecessary and would advertise its existence.
 import type { MetadataRoute } from "next";
-
-const SITE = process.env.SITE_URL ?? "https://trendn.in";
+import { SITE_URL as SITE } from "@/lib/content/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {

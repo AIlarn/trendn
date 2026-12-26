@@ -13,6 +13,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { dbAdmin } from "@/lib/db/admin";
 import { webEnv, workerEnv } from "@/lib/env";
+import { SITE_URL } from "@/lib/content/site";
 import { requireAdmin, requireOwner } from "@/lib/security/dal";
 import { audit } from "@/lib/security/audit";
 import { destroySession } from "@/lib/security/session";
@@ -163,7 +164,8 @@ export async function runAgentFormAction(formData: FormData): Promise<void> {
         env.ALLOWED_OUTBOUND_HOSTS,
       );
     else {
-      const media = env.MEDIA_URL ?? env.SITE_URL;
+      // canonical origin (never a vercel.app deployment URL) for media links
+      const media = env.MEDIA_URL ?? SITE_URL;
       stats = (await socialPlanner(dbAdmin, media)) as Record<string, unknown>;
     }
     await dbAdmin.agentRun.create({

@@ -5,8 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { TrustStrip } from "@/components/trust-strip";
 import { getAllLive } from "@/lib/data/products";
 import { jsonLdProps } from "@/lib/seo/jsonld";
-
-const SITE = process.env.SITE_URL ?? "https://trendn.in";
+import { SITE_URL as SITE } from "@/lib/content/site";
 
 export const metadata: Metadata = {
   title: "Trending now",

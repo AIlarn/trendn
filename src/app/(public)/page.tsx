@@ -12,12 +12,10 @@ import { SectionHeading } from "@/components/section-heading";
 import { GridSkeleton } from "@/components/skeleton";
 import { TrustStrip } from "@/components/trust-strip";
 import { getAllLive, getCategories, getCategoryTiles, getShowcase, getTrending, priceView } from "@/lib/data/products";
-import { HOME_FAQ, SITE } from "@/lib/content/site";
+import { HOME_FAQ, SITE, SITE_URL } from "@/lib/content/site";
 import { jsonLdProps } from "@/lib/seo/jsonld";
 import { faqLd, siteLd } from "@/lib/seo/schemas";
 import { getFestivalTheme } from "@/lib/theme/preview";
-
-const SITE_URL = process.env.SITE_URL ?? "https://trendn.in";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },

@@ -31,7 +31,7 @@
 
 ## Product pages
 
-Every product lives at https://trendn.in/product/<slug> and includes: what it is, honest take, supplier-listed features, what to check before buying, pros/cons, who it is for / not for, specs, FAQ, and a dated price. Outbound purchase links go through https://trendn.in/go/<slug> (rel="sponsored nofollow noopener") and are affiliate links to the seller (currently deodap.in).
+Every product lives at https://trendn.in/product/<slug> and includes: what it is, honest take, supplier-listed features, what to check before buying, pros/cons, who it is for / not for, specs, FAQ, and a dated price. Outbound purchase links go through https://trendn.in/go/<slug> (rel="sponsored nofollow noopener") and are affiliate links to the seller (currently www.deodap.com).
 
 ## Policies
 

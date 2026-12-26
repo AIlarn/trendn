@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
-import { SITE } from "@/lib/content/site";
+import { SITE, SITE_URL } from "@/lib/content/site";
 import { getFestivalTheme } from "@/lib/theme/preview";
 import { getSiteIntegrations } from "@/lib/settings";
 
@@ -18,8 +18,6 @@ const display = Playfair_Display({
   display: "swap",
 });
 const sans = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
-
-const SITE_URL = process.env.SITE_URL ?? "https://trendn.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

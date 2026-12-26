@@ -1,12 +1,21 @@
 // Create/refresh the MASTER admin account (OWNER role, full console rights).
 // Idempotent: upserts the user, resets lockout state, never touches other users.
-// Usage: npx tsx scripts/make-master-admin.ts
+// SECURITY: no hardcoded default password — set MASTER_ADMIN_PASSWORD, or a
+// random one is generated and printed ONCE (the old demo default shipped in
+// a public repo and must never be used again).
+// Usage: MASTER_ADMIN_PASSWORD='...' npx tsx scripts/make-master-admin.ts
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import { makeClient } from "@/lib/db/make-client";
 import { hashPassword, verifyPassword } from "@/lib/security/password";
 
 const MASTER_EMAIL = "master@trendn.in";
-const MASTER_PASSWORD = process.env.MASTER_ADMIN_PASSWORD ?? "Master@Trendn#2026";
+const FROM_ENV = process.env.MASTER_ADMIN_PASSWORD ?? "";
+if (FROM_ENV && FROM_ENV.length < 14) {
+  console.error("MASTER_ADMIN_PASSWORD must be at least 14 characters.");
+  process.exit(1);
+}
+const MASTER_PASSWORD = FROM_ENV || randomBytes(18).toString("base64url");
 
 async function main() {
   const db = makeClient(process.env.DATABASE_URL_ADMIN ?? "file:./prisma/dev.db");
@@ -37,6 +46,10 @@ async function main() {
 
   const ok = await verifyPassword(user.passwordHash, MASTER_PASSWORD);
   console.log("master admin upserted:", MASTER_EMAIL, "role:", user.role, "password verifies:", ok);
+  if (!FROM_ENV) {
+    console.log("\nGenerated password (save it NOW, shown only once):");
+    console.log("  " + MASTER_PASSWORD);
+  }
   await db.$disconnect();
   if (!ok) process.exit(1);
 }

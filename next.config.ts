@@ -11,6 +11,10 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+// The sandbox preview is served through the space-z.ai gateway (an fcapp.run
+// reverse proxy); set SANDBOX_GATEWAY=1 only in the sandbox .env.
+const sandboxGateway = process.env.SANDBOX_GATEWAY === "1";
+
 const config: NextConfig = {
   poweredByHeader: false, // do not advertise the framework
   reactStrictMode: true,
@@ -23,17 +27,21 @@ const config: NextConfig = {
     // preview host, which trips Next's Server Actions CSRF origin check and
     // kills every form POST (admin login, contact) with a 500. Wildcard
     // origins are officially supported for exactly this reverse-proxy case.
-    // Cookies are SameSite=strict on top of this, so cross-site POSTs still
-    // cannot carry credentials.
+    // SECURITY: the wildcards are compiled in ONLY when SANDBOX_GATEWAY=1
+    // (set exclusively in the sandbox .env). A production/Vercel build never
+    // defines it, so shipped builds keep the tight localhost-only list;
+    // production requests are same-origin and pass the default check anyway.
     serverActions: {
-      allowedOrigins: [
-        "preview-chat-46ed53a5-47d3-4674-a6b5-7b9b3f1dc9eb.space-z.ai",
-        "*.space-z.ai",
-        "*.fcapp.run",
-        "localhost:3000",
-        "127.0.0.1:3000",
-        "localhost:3001",
-      ],
+      allowedOrigins: sandboxGateway
+        ? [
+            "preview-chat-46ed53a5-47d3-4674-a6b5-7b9b3f1dc9eb.space-z.ai",
+            "*.space-z.ai",
+            "*.fcapp.run",
+            "localhost:3000",
+            "127.0.0.1:3000",
+            "localhost:3001",
+          ]
+        : ["localhost:3000", "127.0.0.1:3000", "localhost:3001"],
     },
   },
   images: {

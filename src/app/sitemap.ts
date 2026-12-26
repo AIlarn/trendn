@@ -2,8 +2,12 @@
 // lastmod where real timestamps exist.
 import type { MetadataRoute } from "next";
 import { getAllLive, getCategories } from "@/lib/data/products";
+import { SITE_URL as SITE } from "@/lib/content/site";
 
-const SITE = process.env.SITE_URL ?? "https://trendn.in";
+// The sitemap is DB-driven (products/categories change with every import
+// and cron price-sync), so it is rendered per request instead of being
+// frozen at build time.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, cats] = await Promise.all([getAllLive(), getCategories()]);

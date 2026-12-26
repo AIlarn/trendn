@@ -14,9 +14,9 @@ import { StickyCta } from "@/components/sticky-cta";
 import { getProduct, getRelated, priceView, type ProsCons } from "@/lib/data/products";
 import { jsonLdProps } from "@/lib/seo/jsonld";
 import { breadcrumbLd, productLd } from "@/lib/seo/schemas";
+import { SITE_URL as SITE } from "@/lib/content/site";
 
 type Params = { params: Promise<{ slug: string }> };
-const SITE = process.env.SITE_URL ?? "https://trendn.in";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;

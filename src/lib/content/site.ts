@@ -2,6 +2,34 @@
 // Blueprint ch. 13: every [PLACEHOLDER] must be replaced before production
 // launch; in development the placeholder is rendered visibly (see
 // src/components/placeholder.tsx) and collected in OPEN_QUESTIONS.md.
+
+/** Canonical public origin for every SEO surface (canonical link, sitemap,
+ * robots, Open Graph, JSON-LD). A SITE_URL env that points at a deployment
+ * or preview host (*.vercel.app, sandbox gateway hosts, localhost) must
+ * NEVER become the canonical origin — search engines would index the
+ * deployment domain instead of trendn.in. Those hosts fall back to the
+ * real domain. Only an explicit, non-deployment SITE_URL wins. */
+function canonicalOrigin(): string {
+  const raw = (process.env.SITE_URL ?? "").trim().replace(/\/+$/, "");
+  if (raw) {
+    try {
+      const host = new URL(raw).hostname.toLowerCase();
+      const isDeploymentHost =
+        /(^|\.)vercel\.app$/.test(host) ||
+        /(^|\.)space-z\.ai$/.test(host) ||
+        /(^|\.)fcapp\.run$/.test(host) ||
+        host === "localhost" ||
+        host === "127.0.0.1";
+      if (!isDeploymentHost) return raw;
+    } catch {
+      /* malformed SITE_URL — use the pinned domain */
+    }
+  }
+  return "https://trendn.in";
+}
+
+export const SITE_URL: string = canonicalOrigin();
+
 export const SITE = {
   name: "trendn.in",
   tagline: "Trending in India, checked by humans",
