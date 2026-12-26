@@ -76,6 +76,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${display.variable} ${sans.variable}`}
     >
       <head>
+        {/* Next.js already injects <meta charSet="utf-8"/> as the first
+            element of <head> — no duplicate here (GTmetrix flagged doubles). */}
         {integrations.gscVerification && (
           <meta name="google-site-verification" content={integrations.gscVerification} />
         )}

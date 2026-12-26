@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FestivalBar } from "@/components/festival-bar";
+import { RevealController } from "@/components/reveal-controller";
 
 /** Left-rail / header nav — our section rail, shared by both. */
 const NAV = (
@@ -108,6 +109,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       </header>
 
       <main id="main">{children}</main>
+
+      {/* one controller drives every scroll reveal + pauses off-screen
+          decorations — mounted once here, never per page/section */}
+      <RevealController />
 
       {/* footer: deep plum, 4 columns, socials, payment marks */}
       <footer className="grain relative mt-[var(--spacing-section)] bg-dark text-brand-100">

@@ -9,6 +9,16 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // our images/fonts are only ever loaded by our own origin
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+];
+
+// Browser caching for catalog media (public/media/**, served verbatim by
+// Vercel with `max-age=0` otherwise — GTmetrix flags it on every run).
+// File names are stable per product, so: 1 day fresh + 7 days SWR is safe
+// and keeps a replaced photo from sticking for a year.
+const mediaCache = [
+  { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
 ];
 
 // The sandbox preview is served through the space-z.ai gateway (an fcapp.run
@@ -59,7 +69,12 @@ const config: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // catalog media + brand assets: cached at the edge and in the browser
+      { source: "/media/:path*", headers: mediaCache },
+      { source: "/:file(og.png|icon-192.png|icon-512.png|robots.txt|llms.txt)", headers: mediaCache },
+    ];
   },
 };
 

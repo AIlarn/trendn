@@ -14,7 +14,7 @@ import { StickyCta } from "@/components/sticky-cta";
 import { getProduct, getRelated, priceView, type ProsCons } from "@/lib/data/products";
 import { jsonLdProps } from "@/lib/seo/jsonld";
 import { breadcrumbLd, productLd } from "@/lib/seo/schemas";
-import { SITE_URL as SITE } from "@/lib/content/site";
+import { SITE, SITE_URL as SITEURL } from "@/lib/content/site";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -31,12 +31,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description,
     alternates: { canonical: `/product/${p.slug}` },
     openGraph: {
-      type: "website",
+      type: "website", // og:product is not a public OG type; "product" lives in JSON-LD below
+      siteName: SITE.name,
       title,
       description,
-      url: `${SITE}/product/${p.slug}`,
+      url: `${SITEURL}/product/${p.slug}`,
       images: p.images[0]
-        ? [{ url: p.images[0].url.startsWith("http") ? p.images[0].url : `${SITE}${p.images[0].url}`, width: p.images[0].width, height: p.images[0].height, alt: p.images[0].alt }]
+        ? [{ url: p.images[0].url.startsWith("http") ? p.images[0].url : `${SITEURL}${p.images[0].url}`, width: p.images[0].width, height: p.images[0].height, alt: p.images[0].alt }]
         : [{ url: "/og.png", width: 1200, height: 630 }],
     },
     twitter: { card: "summary_large_image", title, description },
@@ -207,7 +208,7 @@ export default async function ProductPage({ params }: Params) {
         watchId="main-cta"
         title={p.title}
       />
-      <script type="application/ld+json" {...jsonLdProps([breadcrumbLd(p, SITE), productLd(p, SITE)])} />
+      <script type="application/ld+json" {...jsonLdProps([breadcrumbLd(p, SITEURL), productLd(p, SITEURL)])} />
     </article>
   );
 }

@@ -52,7 +52,7 @@ export default async function TrendingPage() {
 
       <TrustStrip />
 
-      <section aria-label="All trending products" className="mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
+      <section aria-label="All trending products" className="cv-auto mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
         <ol className="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4">
           {all.map((p, i) => (
             <Reveal key={p.id} delay={(i % 4) * 60} as="li">

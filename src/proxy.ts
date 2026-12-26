@@ -7,6 +7,14 @@ import { NextRequest, NextResponse } from "next/server";
 
 const ADMIN_HOST = (process.env.ADMIN_HOST ?? "").toLowerCase();
 
+// AI crawlers/agents have no business in the admin, the internal APIs or
+// the affiliate redirector: the admin leaks nothing to them, bots hammering
+// /admin or /go/ only ever see a 403, and no agent can "browse" behind the
+// login. Public pages stay fully crawlable (SEO + GEO — see public/llms.txt).
+// UA sniffing is a filter, NEVER the gate: auth stays the real lock.
+const AI_AGENT =
+  /gptbot|chatgpt-user|oai-searchbot|chatgpt-completion|claudebot|claude-web|anthropic-ai|claude-user|ccbot|google-extended|bytespider|baiduspider|sogou|yisou|perplexitybot|perplexity-user|amazonbot|applebot-extended|meta-externalagent|facebookaiagent|diffbot|omgili|omigliobot|youbot|cohere-ai|diffbot|imagesift|vecinitybot|timpibot|internet-archive/i;
+
 function buildCsp(nonce: string, dev: boolean): string {
   // GA4 (only active when the owner saves a measurement ID in admin Settings):
   // gtag.js itself is nonce-approved in the layout; the beacons need
@@ -34,6 +42,15 @@ export function proxy(req: NextRequest): NextResponse {
   const host = (req.headers.get("host") ?? "").toLowerCase();
   const { pathname } = req.nextUrl;
   const onAdminHost = ADMIN_HOST !== "" && host === ADMIN_HOST;
+
+  // Guarded surface (admin + internal APIs + affiliate redirector):
+  // answer AI agents with a bare 403 — nothing to read, nothing to probe.
+  // robots.txt already disallows these paths; this makes it enforceable.
+  const guarded =
+    pathname.startsWith("/admin") || pathname.startsWith("/api") || pathname.startsWith("/go");
+  if (guarded && AI_AGENT.test(req.headers.get("user-agent") ?? "")) {
+    return new NextResponse(null, { status: 403 });
+  }
 
   // The admin is invisible on the public hostname, and the admin hostname
   // serves nothing else. (Sandbox: ADMIN_HOST unset => both checks skip.)

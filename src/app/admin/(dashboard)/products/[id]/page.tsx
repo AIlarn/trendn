@@ -9,6 +9,7 @@ import { dbAdmin } from "@/lib/db/admin";
 
 import { webEnv } from "@/lib/env";
 import { getSiteIntegrations } from "@/lib/settings";
+import { evaluateGates } from "@/lib/gates/gates";
 import { ActionForm } from "./action-form";
 import {
   updateProductAction,
@@ -40,6 +41,24 @@ export default async function ProductEditorPage({ params }: { params: Promise<{ 
   const benefits = (JSON.parse(p.benefits || "[]") as string[]).join("\n");
   const rupees = (minor: number | null) => (minor === null ? "" : (minor / 100).toFixed(0));
   const envHosts = webEnv().ALLOWED_OUTBOUND_HOSTS;
+
+  // Live publish-readiness: the same gates the publish action enforces,
+  // written out as a checklist so "N issues" is never a mystery number.
+  const gate = evaluateGates({
+    title: p.title,
+    hook: p.hook,
+    descriptionMd: p.descriptionMd,
+    benefits: JSON.parse(p.benefits || "[]") as string[],
+    sourceText: p.sourceText,
+    seoTitle: p.seoTitle,
+    seoDescription: p.seoDescription,
+    images: p.images,
+    imageRights: p.imageRights,
+    priceMinor: p.priceMinor,
+    priceFetchedAt: p.priceFetchedAt,
+    outboundUrl: p.outbound?.url ?? null,
+    allowedHosts: [...envHosts, ...extraHosts],
+  });
 
   const label = "block text-xs font-bold uppercase tracking-wide text-ink/60";
   const field =
@@ -129,6 +148,30 @@ export default async function ProductEditorPage({ params }: { params: Promise<{ 
         </section>
 
         <div className="space-y-8">
+          {/* ------- publish readiness (gate checklist) ------- */}
+          <section
+            aria-label="Publish readiness"
+            className={`rounded-[var(--radius-card)] border p-6 shadow-card ${gate.ok ? "border-green-200 bg-green-50/50" : "border-tang-100 bg-tang-50/60"}`}
+          >
+            <h2 className="text-lg font-bold text-brand-900">
+              {gate.ok ? "✓ Ready to publish" : `Publish readiness — ${gate.reasons.length} to fix`}
+            </h2>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {gate.ok ? (
+                <li className="font-semibold text-green-800">
+                  All quality gates pass — the publish button in Review will accept this product.
+                </li>
+              ) : (
+                gate.reasons.map((r) => (
+                  <li key={r} className="flex gap-2 text-ink/85">
+                    <span aria-hidden className="font-bold text-tang-600">✗</span>
+                    <span>{r}</span>
+                  </li>
+                ))
+              )}
+            </ul>
+          </section>
+
           {/* ------- affiliate link ------- */}
           <section className="rounded-[var(--radius-card)] border border-brand-50 bg-white p-6 shadow-card">
             <h2 className="text-lg font-bold text-brand-900">Affiliate link</h2>

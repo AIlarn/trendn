@@ -16,12 +16,20 @@ export default async function ProductsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-brand-900">Products</h1>
-        <p className="mt-1 text-sm text-ink/60">
-          Full catalogue. Editorial boost (0-20) feeds 20% of the trend score; image rights are a
-          publish gate.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-brand-900">Products</h1>
+          <p className="mt-1 text-sm text-ink/60">
+            Full catalogue. Editorial boost (0-20) feeds 20% of the trend score; image rights are a
+            publish gate.
+          </p>
+        </div>
+        <Link
+          href="/admin/products/new"
+          className="rounded-xl bg-tang-500 px-4 py-2.5 text-sm font-bold text-ink shadow-card hover:bg-tang-400"
+        >
+          ＋ New product
+        </Link>
       </div>
 
       <nav aria-label="Status filter" className="flex flex-wrap gap-2">
@@ -138,9 +146,19 @@ export default async function ProductsPage({
                   {p.gate.ok ? (
                     <span className="font-bold text-brand-700">pass</span>
                   ) : (
-                    <span className="font-bold text-tang-600" title={p.gate.reasons.join("\n")}>
-                      {p.gate.reasons.length} issue{p.gate.reasons.length > 1 ? "s" : ""}
-                    </span>
+                    <details className="group">
+                      <summary className="cursor-pointer list-none font-bold text-tang-600 hover:underline">
+                        {p.gate.reasons.length} issue{p.gate.reasons.length > 1 ? "s" : ""} ▾
+                      </summary>
+                      <ul className="mt-2 w-56 space-y-1 rounded-xl bg-tang-50 p-2 text-[11px] leading-snug text-ink/80">
+                        {p.gate.reasons.map((reason) => (
+                          <li key={reason} className="flex gap-1">
+                            <span aria-hidden className="text-tang-600">•</span>
+                            <span>{reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                   )}
                 </td>
               </tr>

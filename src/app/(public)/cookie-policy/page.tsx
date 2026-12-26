@@ -30,6 +30,25 @@ export default function CookiePolicyPage() {
                 <td className="py-2 pr-4">Strictly necessary</td>
                 <td className="py-2">12 hours</td>
               </tr>
+              <tr className="border-b border-brand-50/60">
+                <td className="py-2 pr-4 font-mono text-xs">trendn_recent</td>
+                <td className="py-2 pr-4">
+                  Remembers the last products you tapped to buy (public product names only, no
+                  personal data), so the homepage can re-offer them with today&rsquo;s re-checked price.
+                  Tapping through uses a fresh partner link each time.
+                </td>
+                <td className="py-2 pr-4">Strictly necessary</td>
+                <td className="py-2">180 days</td>
+              </tr>
+              <tr className="border-b border-brand-50/60">
+                <td className="py-2 pr-4 font-mono text-xs">trendn_fest</td>
+                <td className="py-2 pr-4">
+                  Only when you manually preview a seasonal theme. Remembers that choice while
+                  you look around. The automatic calendar needs no cookie.
+                </td>
+                <td className="py-2 pr-4">Strictly necessary</td>
+                <td className="py-2">1 day</td>
+              </tr>
               <tr>
                 <td className="py-2 pr-4">-</td>
                 <td className="py-2 pr-4">

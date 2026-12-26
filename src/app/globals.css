@@ -287,13 +287,29 @@
      SSR content stays fully visible instead of blank grids. */
   .reveal-anim {
     opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.45s ease-out, transform 0.45s ease-out;
-    transition-delay: var(--reveal-delay, 0ms);
+    transform: translateY(24px);
+    /* snappier curve: long easings read as "the site is stuck" while
+       fast-scrolling; 0.38s with a standard decelerate keeps it smooth */
+    transition:
+      opacity 0.38s cubic-bezier(0.2, 0.61, 0.36, 1),
+      transform 0.38s cubic-bezier(0.2, 0.61, 0.36, 1);
+    /* cap the stagger: a late card animating 280ms after its row feels
+     like lag, not choreography */
+    transition-delay: min(var(--reveal-delay, 0ms), 160ms);
   }
   .reveal-anim.in {
     opacity: 1;
     transform: none;
+  }
+
+  /* infinite decorations (festival snowfall, spinning badge, marquee,
+     drifting decor) pause while off-screen — reveal-controller flips
+     the attribute when the element leaves the viewport. They no longer
+     burn GPU frames while the visitor reads something else. */
+  [data-anim-paused],
+  [data-anim-paused]::before,
+  [data-anim-paused]::after {
+    animation-play-state: paused !important;
   }
 
   /* card hover: lift 6px + image scale 1.05 — our editorial card language */

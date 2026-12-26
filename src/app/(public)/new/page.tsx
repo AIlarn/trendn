@@ -31,7 +31,7 @@ export default async function NewPage() {
 
       <TrustStrip />
 
-      <section aria-label="Newest products" className="mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
+      <section aria-label="Newest products" className="cv-auto mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
         <ol className="grid grid-cols-2 gap-4 sm:gap-6 sm:grid-cols-3 lg:grid-cols-4">
           {newest.map((p, i) => (
             <Reveal key={p.id} delay={(i % 4) * 60} as="li">

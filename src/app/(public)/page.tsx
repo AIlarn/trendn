@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import { Accordion } from "@/components/accordion";
 import { BentoCategory } from "@/components/bento-category";
@@ -12,6 +13,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { GridSkeleton } from "@/components/skeleton";
 import { TrustStrip } from "@/components/trust-strip";
 import { getAllLive, getCategories, getCategoryTiles, getShowcase, getTrending, priceView } from "@/lib/data/products";
+import { RECENT_COOKIE } from "@/app/go/[slug]/route";
 import { HOME_FAQ, SITE, SITE_URL } from "@/lib/content/site";
 import { jsonLdProps } from "@/lib/seo/jsonld";
 import { faqLd, siteLd } from "@/lib/seo/schemas";
@@ -259,7 +261,9 @@ async function LovedLooks() {
       <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {top.map((p, i) => (
           <Reveal key={p.id} delay={i * 70} as="div">
-            <ProductCard p={p} priority={i < 2} />
+            {/* no priority here: these sit below the hero fold — preloading
+                them would steal bandwidth from the actual LCP image */}
+            <ProductCard p={p} />
           </Reveal>
         ))}
       </div>
@@ -442,9 +446,39 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const { cat, band } = await searchParams;
   const rail = await getTrending(10);
 
+  // Affiliate memory — products the visitor recently tapped on /go, read
+  // from the 180-day first-party cookie (public slugs only, no PII).
+  // Showing them again makes the second tap go through a FRESH /go link,
+  // which restarts the merchant's short affiliate window.
+  const recentRaw = (await cookies()).get(RECENT_COOKIE)?.value ?? "";
+  const recentSlugs = recentRaw.split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9-]{1,100}$/.test(s)).slice(0, 4);
+  const recent = recentSlugs.length ? await getShowcase(recentSlugs) : [];
+
   return (
     <div>
       <Hero />
+
+      {recent.length > 0 && (
+        <section
+          id="recent"
+          aria-labelledby="recent-h"
+          className="mx-auto max-w-6xl px-4 pt-14 sm:px-6"
+        >
+          <SectionHeading
+            id="recent-h"
+            eyebrow="Pick up where you left off"
+            title="Your recent picks"
+            lede="Prices re-checked around the clock — tap through for today's live price."
+          />
+          <ul className="mt-8 grid grid-cols-2 gap-5 md:grid-cols-4">
+            {recent.map((p) => (
+              <li key={p.id} className="min-w-0">
+                <ProductCard p={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Most Loved Upgrades — our trending four */}
       <LovedLooks />
@@ -487,7 +521,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       </section>
 
       {/* Top 10 this week */}
-      <section id="top10" aria-labelledby="top10-h" className="mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
+      <section id="top10" aria-labelledby="top10-h" className="cv-auto mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
         <SectionHeading
           id="top10-h"
           eyebrow="This week"
@@ -503,7 +537,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               }`}
             >
               <div className="min-w-0 w-full flex-1 md:min-w-0">
-                <ProductCard p={p} rank={i + 1} priority={i < 2} />
+                <ProductCard p={p} rank={i + 1} />
               </div>
             </li>
           ))}
@@ -529,7 +563,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       </section>
 
       {/* Everything trending */}
-      <section id="grid" aria-labelledby="grid-h" className="mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
+      <section id="grid" aria-labelledby="grid-h" className="cv-auto mx-auto max-w-6xl px-4 pt-[var(--spacing-section)] sm:px-6">
         <SectionHeading
           id="grid-h"
           eyebrow="Full catalogue"

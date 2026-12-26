@@ -58,8 +58,8 @@ export const FESTIVALS: Festival[] = [
     barMessage: "Gift-ready picks, honestly ranked. Prices stay dated and real.",
     barCta: "See the Christmas picks",
     chip: "Christmas week",
-    when: "18–26 December, every year",
-    window: { start: [12, 18], end: [12, 26] },
+    when: "18–25 December, every year",
+    window: { start: [12, 18], end: [12, 25] },
   },
   {
     id: "newyear",
@@ -68,8 +68,8 @@ export const FESTIVALS: Festival[] = [
     barMessage: "The first trending drops of the new year, checked the same honest way.",
     barCta: "See what trends first",
     chip: "New Year week",
-    when: "27 December – 2 January, every year",
-    window: { start: [12, 27], end: [1, 2] }, // crosses the year boundary
+    when: "26 December – 2 January, every year",
+    window: { start: [12, 26], end: [1, 2] }, // crosses the year boundary
   },
   {
     id: "lohri",
