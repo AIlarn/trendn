@@ -21,7 +21,7 @@ if (!process.env.DATABASE_URL_OWNER) {
 }
 
 console.log("sync-schema: applying prisma/schema.prisma (additive-only)…");
-execSync("npx prisma db push --skip-generate", { stdio: "inherit" });
+execSync("npx prisma db push", { stdio: "inherit" });
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL_OWNER });
 try {
