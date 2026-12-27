@@ -27,8 +27,9 @@ const client = new pg.Client({ connectionString: process.env.DATABASE_URL_OWNER 
 try {
   await client.connect();
   // Idempotent; PUBLIC covers every role the three DATABASE_URLs use.
-  await client.query("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE media_blobs TO PUBLIC");
-  console.log("sync-schema: media_blobs grants OK");
+  // Prisma keeps the model name as the table name (quoted "MediaBlob").
+  await client.query('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "MediaBlob" TO PUBLIC');
+  console.log("sync-schema: MediaBlob grants OK");
 } catch (e) {
   // Non-fatal: if the roles all share the owner user the grants are a no-op
   // anyway, and a failing grant must not take the whole site down.
