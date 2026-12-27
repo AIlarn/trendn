@@ -1,12 +1,10 @@
-# Files never uploaded by `vercel deploy` (CLI uploads do not follow
-# .gitignore). Mirrors .gitignore for runtime data, secrets and dev artifacts.
-.git
-.vercel
+# Never uploaded to Vercel — the build installs deps itself.
 node_modules
 .next
-out
-shots
-*.log
-*.db
+.git
 .env
-.env.*
+shots
+dev-server.log
+prod-server.log
+.env.local
+.vercel
