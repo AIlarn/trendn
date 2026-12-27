@@ -96,6 +96,19 @@ model ProductImage {
   @@index([productId, sortOrder])
 }
 
+// Media bytes uploaded at RUNTIME from the admin (product photos).
+// On Vercel the lambda filesystem is read-only, so uploaded images live in
+// Postgres and are served by the /media/[...path] route. Images that ship
+// with the repo keep living in public/media (static, edge-cached). The URL
+// shape is identical for both: /media/products/<slug>/<name>.webp.
+model MediaBlob {
+  path        String   @id // "/media/products/<slug>/<name>.webp"
+  contentType String
+  bytes       Bytes
+  size        Int
+  createdAt   DateTime @default(now())
+}
+
 model ClickEvent {
   id           String   @id @default(cuid())
   productId    String

@@ -8,8 +8,6 @@
 // the remaining images can be uploaded right away.
 import { z } from "zod";
 import { redirect } from "next/navigation";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { dbAdmin } from "@/lib/db/admin";
@@ -130,7 +128,9 @@ export async function createProductAction(
       await dbAdmin.outboundLink.create({ data: { productId: p.id, url: outboundUrl } });
     }
 
-    // optional first image — sharp converts to 1000×1250 WebP, same as the editor
+    // optional first image — sharp converts to 1000×1250 WebP. Bytes go to
+    // the media_blobs table (Vercel's lambda fs is read-only; public/ writes
+    // would EROFS in production) and are served by the /media route.
     const file = formData.get("file");
     const alt = z.string().trim().max(200).parse(formData.get("alt") ?? "");
     if (file instanceof File && file.size > 0) {
@@ -139,18 +139,19 @@ export async function createProductAction(
         return { error: "Only PNG, JPG, WebP or AVIF images." };
       }
       const buf = Buffer.from(await file.arrayBuffer());
-      const outDir = path.join(process.cwd(), "public", "media", "products", slug);
-      await mkdir(outDir, { recursive: true });
       const name = `${randomUUID().slice(0, 8)}.webp`;
       const converted = await sharp(buf)
         .resize(1000, 1250, { fit: "cover", position: "centre" })
         .webp({ quality: 82 })
         .toBuffer();
-      await writeFile(path.join(outDir, name), converted);
+      const url = `/media/products/${slug}/${name}`;
+      await dbAdmin.mediaBlob.create({
+        data: { path: url, contentType: "image/webp", bytes: converted, size: converted.length },
+      });
       await dbAdmin.productImage.create({
         data: {
           productId: p.id,
-          url: `/media/products/${slug}/${name}`,
+          url,
           alt: alt || f.title,
           width: 1000,
           height: 1250,

@@ -401,6 +401,7 @@ export const ModelName = {
   Product: 'Product',
   OutboundLink: 'OutboundLink',
   ProductImage: 'ProductImage',
+  MediaBlob: 'MediaBlob',
   ClickEvent: 'ClickEvent',
   TrendSnapshot: 'TrendSnapshot',
   SocialPost: 'SocialPost',
@@ -425,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category" | "product" | "outboundLink" | "productImage" | "clickEvent" | "trendSnapshot" | "socialPost" | "adminUser" | "adminSession" | "auditLog" | "setting" | "contactMessage" | "agentRun"
+    modelProps: "category" | "product" | "outboundLink" | "productImage" | "mediaBlob" | "clickEvent" | "trendSnapshot" | "socialPost" | "adminUser" | "adminSession" | "auditLog" | "setting" | "contactMessage" | "agentRun"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -722,6 +723,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProductImageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProductImageCountAggregateOutputType> | number
+        }
+      }
+    }
+    MediaBlob: {
+      payload: Prisma.$MediaBlobPayload<ExtArgs>
+      fields: Prisma.MediaBlobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MediaBlobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MediaBlobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>
+        }
+        findFirst: {
+          args: Prisma.MediaBlobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MediaBlobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>
+        }
+        findMany: {
+          args: Prisma.MediaBlobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>[]
+        }
+        create: {
+          args: Prisma.MediaBlobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>
+        }
+        createMany: {
+          args: Prisma.MediaBlobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MediaBlobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>[]
+        }
+        delete: {
+          args: Prisma.MediaBlobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>
+        }
+        update: {
+          args: Prisma.MediaBlobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>
+        }
+        deleteMany: {
+          args: Prisma.MediaBlobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MediaBlobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MediaBlobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>[]
+        }
+        upsert: {
+          args: Prisma.MediaBlobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaBlobPayload>
+        }
+        aggregate: {
+          args: Prisma.MediaBlobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMediaBlob>
+        }
+        groupBy: {
+          args: Prisma.MediaBlobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaBlobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MediaBlobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaBlobCountAggregateOutputType> | number
         }
       }
     }
@@ -1501,6 +1576,17 @@ export const ProductImageScalarFieldEnum = {
 export type ProductImageScalarFieldEnum = (typeof ProductImageScalarFieldEnum)[keyof typeof ProductImageScalarFieldEnum]
 
 
+export const MediaBlobScalarFieldEnum = {
+  path: 'path',
+  contentType: 'contentType',
+  bytes: 'bytes',
+  size: 'size',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaBlobScalarFieldEnum = (typeof MediaBlobScalarFieldEnum)[keyof typeof MediaBlobScalarFieldEnum]
+
+
 export const ClickEventScalarFieldEnum = {
   id: 'id',
   productId: 'productId',
@@ -1724,6 +1810,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1879,6 +1979,7 @@ export type GlobalOmitConfig = {
   product?: Prisma.ProductOmit
   outboundLink?: Prisma.OutboundLinkOmit
   productImage?: Prisma.ProductImageOmit
+  mediaBlob?: Prisma.MediaBlobOmit
   clickEvent?: Prisma.ClickEventOmit
   trendSnapshot?: Prisma.TrendSnapshotOmit
   socialPost?: Prisma.SocialPostOmit

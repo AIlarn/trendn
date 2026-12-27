@@ -38,6 +38,11 @@ export type OutboundLink = Prisma.OutboundLinkModel
  */
 export type ProductImage = Prisma.ProductImageModel
 /**
+ * Model MediaBlob
+ * 
+ */
+export type MediaBlob = Prisma.MediaBlobModel
+/**
  * Model ClickEvent
  * 
  */

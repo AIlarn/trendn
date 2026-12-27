@@ -9,8 +9,6 @@
 // instead of a raw server error.
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { dbAdmin } from "@/lib/db/admin";
@@ -163,9 +161,10 @@ export async function setOutboundAction(
   }
 }
 
-const PUBLIC_DIR = path.join(process.cwd(), "public");
-
-/** Upload an image file: sharp converts to 1000x1250 WebP under /media. */
+// Upload an image file: sharp converts to 1000x1250 WebP. The bytes are
+// stored in the media_blobs table — Vercel's lambda filesystem is READ-ONLY
+// (writing to public/ fails with EROFS in production), so Postgres is the
+// single writable media store; the /media route serves them.
 export async function uploadImageAction(
   rawId: string,
   _prev: EditState,
@@ -185,15 +184,15 @@ export async function uploadImageAction(
     if (!product) throw new Error("product not found");
 
     const buf = Buffer.from(await file.arrayBuffer());
-    const outDir = path.join(PUBLIC_DIR, "media", "products", product.slug);
-    await mkdir(outDir, { recursive: true });
     const name = `${randomUUID().slice(0, 8)}.webp`;
     const converted = await sharp(buf)
       .resize(1000, 1250, { fit: "cover", position: "centre" })
       .webp({ quality: 82 })
       .toBuffer();
-    await writeFile(path.join(outDir, name), converted);
     const url = `/media/products/${product.slug}/${name}`;
+    await dbAdmin.mediaBlob.create({
+      data: { path: url, contentType: "image/webp", bytes: converted, size: converted.length },
+    });
 
     const count = await dbAdmin.productImage.count({ where: { productId: id } });
     await dbAdmin.productImage.create({
@@ -218,7 +217,13 @@ export async function deleteImageAction(
     const imageId = Id.parse(formData.get("imageId"));
     const product = await dbAdmin.product.findUnique({ where: { id }, select: { slug: true } });
     if (!product) throw new Error("product not found");
+    const image = await dbAdmin.productImage.findUnique({
+      where: { id: imageId },
+      select: { url: true },
+    });
     await dbAdmin.productImage.deleteMany({ where: { id: imageId, productId: id } });
+    // Drop the runtime-uploaded bytes too (repo-shipped files simply stay).
+    if (image) await dbAdmin.mediaBlob.deleteMany({ where: { path: image.url } });
     await audit({ actor: s.user.id, action: "image.delete", entity: "product", entityId: id, diff: { imageId } });
     revalidateProduct(product.slug);
     return { ok: true, message: "Image removed." };

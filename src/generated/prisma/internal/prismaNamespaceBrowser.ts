@@ -55,6 +55,7 @@ export const ModelName = {
   Product: 'Product',
   OutboundLink: 'OutboundLink',
   ProductImage: 'ProductImage',
+  MediaBlob: 'MediaBlob',
   ClickEvent: 'ClickEvent',
   TrendSnapshot: 'TrendSnapshot',
   SocialPost: 'SocialPost',
@@ -151,6 +152,17 @@ export const ProductImageScalarFieldEnum = {
 } as const
 
 export type ProductImageScalarFieldEnum = (typeof ProductImageScalarFieldEnum)[keyof typeof ProductImageScalarFieldEnum]
+
+
+export const MediaBlobScalarFieldEnum = {
+  path: 'path',
+  contentType: 'contentType',
+  bytes: 'bytes',
+  size: 'size',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaBlobScalarFieldEnum = (typeof MediaBlobScalarFieldEnum)[keyof typeof MediaBlobScalarFieldEnum]
 
 
 export const ClickEventScalarFieldEnum = {
