@@ -79,18 +79,30 @@ const ok = (name, cond) => {
   }
 
   // ---------- 6. Remove → blob actually gone ----------
+  // Uses a SECOND upload whose URL is never fetched first — the CDN caches
+  // 200 responses (max-age=86400), so the first image would still serve
+  // from the edge even after the row is deleted. An unfetched URL must 404.
   if (newUrl) {
-    const li = page.locator("li", { hasText: newUrl.slice(-13) }).first();
-    const btn = li.locator('button:has-text("Remove")').first();
-    const clicked = (await btn.count()) > 0;
-    if (clicked) {
-      await btn.click();
-      await page.waitForTimeout(2500);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.setInputFiles('input[name="file"]', pngPath);
+    const uploadForm2 = page.locator("form", { has: page.locator('input[name="file"]') }).first();
+    await uploadForm2.locator('button[type="submit"]').click();
+    await page.waitForTimeout(3000);
+    const urls2 = await page.$$eval("ul .font-mono", (els) => els.map((e) => e.textContent.trim()));
+    const newUrl2 = urls2.find((u) => u !== newUrl && !beforeUrls.includes(u));
+    if (!newUrl2) {
+      ok("6 remove → public fetch now 404", false);
     } else {
-      console.log("   (remove button not found — trying generic)");
+      const li = page.locator("li", { hasText: newUrl2.slice(-13) }).first();
+      const btn = li.locator('button:has-text("Remove")').first();
+      const clicked = (await btn.count()) > 0;
+      if (clicked) {
+        await btn.click();
+        await page.waitForTimeout(2500);
+      }
+      const res2 = await fetch(`${BASE}${newUrl2}`, { redirect: "manual" });
+      ok("6 remove → public fetch now 404", clicked && res2.status === 404);
     }
-    const res2 = await fetch(`${BASE}${newUrl}`, { redirect: "manual" });
-    ok("6 remove → public fetch now 404", !clicked ? false : res2.status === 404);
   } else {
     ok("6 remove → public fetch now 404", false);
   }
